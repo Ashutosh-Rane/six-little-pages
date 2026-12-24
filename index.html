@@ -1,0 +1,26 @@
+﻿<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>A letter for you ♥</title>
+<style>body{background:#201129;color:#ffdabc;text-align:center;margin:30vh auto;font:italic 22px Georgia}p{padding:1em}</style>
+<body>♥<p>Opening your letter…</p>
+<script>
+async function openLetter(){
+ const token=location.hash.slice(1);
+ if(!/^[\w-]{43}$/.test(token))throw Error();
+ const raw=Uint8Array.from(atob(token.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));
+ const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+ const response=await fetch('letter.bin',{cache:'no-cache'});
+ if(!response.ok)throw Error();
+ const bytes=new Uint8Array(await response.arrayBuffer());
+ const html=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12));
+ document.open();
+ document.write(new TextDecoder().decode(html));
+ document.close();
+}
+openLetter().catch(()=>document.querySelector('p').textContent='Please open the complete link from your message, including everything after the #.');
+</script>
+</body></html>
