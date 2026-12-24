@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -62,8 +62,12 @@ async function openLetter(){
  if(!/^[\w-]{43}$/.test(token))return problem('Please open the full link you received, including the part after #.',false);
  const raw=Uint8Array.from(atob(token.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));
  const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
- const response=await fetch('letter.bin?v=rose1',{cache:'no-cache'});
+ const response=await fetch('letter.bin?v=chorus1',{cache:'no-cache'});
  if(!response.ok)throw Error();
+ const preload=document.createElement('link');
+ preload.rel='preload';preload.as='fetch';preload.crossOrigin='anonymous';
+ preload.href='chorus.bin';
+ document.head.append(preload);
  const bytes=new Uint8Array(await response.arrayBuffer());
  let html;
  try{
