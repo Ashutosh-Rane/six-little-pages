@@ -2,25 +2,77 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
+<meta name="robots" content="noindex,nofollow,noimageindex">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#fdf6ea">
 <title>A letter for you ♥</title>
-<style>body{background:#201129;color:#ffdabc;text-align:center;margin:30vh auto;font:italic 22px Georgia}p{padding:1em}</style>
-<body>♥<p>Opening your letter…</p>
+<style>
+*{box-sizing:border-box}
+body{margin:0;text-align:center;background:radial-gradient(ellipse at 12% 90%,#ffded4,transparent 50%),radial-gradient(ellipse at 100% 10%,#f5dacd,transparent 50%),#fdf6ea;color:#671630;font:18px Georgia,serif}
+main{min-height:100svh;padding:48px 25px;display:grid;align-content:center;justify-items:center}
+main:before{content:'';position:fixed;inset:12px;border:1px solid #ba886779;border-radius:18px;pointer-events:none}
+small,#status{font:600 10px Arial;letter-spacing:2.6px;text-transform:uppercase;color:#895337}
+small:before,small:after{content:' ✦ ';color:#b58a54}
+.mail{position:relative;width:min(60vw,242px);aspect-ratio:1.55;margin:clamp(78px,13vh,125px) auto 34px;isolation:isolate;background:#8e263e;border-radius:7px;box-shadow:0 19px 27px -10px #731e3b50;transform:rotate(-5deg)}
+.mail:before{position:absolute;content:'';inset:-56% 0 95%;background:#912b41;clip-path:polygon(0 92%,50% 0,100% 92%,100% 100%,0 100%);z-index:-2}
+.card{position:absolute;inset:-26% 7% 14%;background:#fffaf0;box-shadow:0 -2px 8px #5a14252b;border-radius:4px;outline:1px solid #d9b288;outline-offset:-7px;padding-top:12%;font:italic clamp(20px,5.8vw,28px) Georgia;animation:lift 3.6s ease-in-out infinite}
+.card b{display:block;font-size:16px;color:#ba2845;margin-top:4%}
+.mail:after,.fold{position:absolute;content:'';inset:0;border-radius:6px;clip-path:polygon(0 0,50% 54%,100% 0,100% 100%,0 100%);background:linear-gradient(115deg,#cb4960,#92213d)}
+.fold{background:linear-gradient(#e46671,#ab2847);clip-path:polygon(0 100%,50% 42%,100% 100%);z-index:1}
+.seal{position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);width:22%;aspect-ratio:1;display:grid;place-items:center;border:4px double #edac87;border-radius:50%;background:radial-gradient(circle at 25% 25%,#c9484d,#76122c);color:#ffd7ac;font-size:22px;box-shadow:0 4px 6px #6516306b;z-index:2}
+.mail i{position:absolute;bottom:96%;left:0;color:#bd3555;opacity:0;animation:float 3.6s ease-out infinite;z-index:-1}
+.mail i:nth-child(2){left:83%;animation-delay:-1.3s;font-size:24px}
+.mail i:nth-child(3){left:38%;animation-delay:-2.3s;font-size:13px}
+h1{font-size:clamp(35px,6vw,65px);font-weight:400;line-height:1.08;letter-spacing:-.04em;margin:0}
+em{color:#ae2642}
+p{line-height:1.5;font-size:clamp(17px,2.1vw,21px);max-width:25em;margin:15px auto 30px;text-wrap:balance}
+#status{font-size:10px;line-height:1.6;letter-spacing:1.6px}
+.dots{display:flex;gap:8px;margin-top:11px;color:#aa2845;font-size:13px}
+.dots span{animation:pulse 1.25s ease-in-out infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+button{background:#8c1935;color:white;border:none;padding:13px 24px;margin-top:12px;border-radius:30px;cursor:pointer}
+[hidden]{display:none}
+@keyframes float{0%{opacity:0}35%{opacity:.85}100%{transform:translate(15px,-88px) rotate(20deg);opacity:0}}
+@keyframes pulse{50%{transform:scale(1.4);opacity:.42}}
+@keyframes lift{50%{transform:translateY(-7%)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<body>
+<main>
+<small>Sealed with love</small>
+<div class="mail" aria-hidden="true">
+<i>♥</i><i>♡</i><i>♥</i>
+<div class="card">For you, my love<b>♡</b></div>
+<div class="fold"></div><div class="seal">♥</div>
+</div>
+<h1>If I could live<br>one day <em>twice…</em></h1>
+<p>I’d go back to the day we met, just to see you for the first time again.</p>
+<div id="status" role="status">Opening your letter</div>
+<div class="dots" aria-hidden="true"><span>♥</span><span>♥</span><span>♥</span></div>
+<button hidden onclick="location.reload()">Try again</button>
+</main>
 <script>
+function problem(message,retry){
+ document.getElementById('status').textContent=message;
+ document.querySelector('.dots').hidden=true;
+ document.querySelector('button').hidden=!retry;
+}
 async function openLetter(){
  const token=location.hash.slice(1);
- if(!/^[\w-]{43}$/.test(token))throw Error();
+ if(!/^[\w-]{43}$/.test(token))return problem('Please open the full link you received, including the part after #.',false);
  const raw=Uint8Array.from(atob(token.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));
  const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
- const response=await fetch('letter.bin',{cache:'no-cache'});
+ const response=await fetch('letter.bin?v=rose1',{cache:'no-cache'});
  if(!response.ok)throw Error();
  const bytes=new Uint8Array(await response.arrayBuffer());
- const html=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12));
+ let html;
+ try{
+  html=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12));
+ }catch{return problem('Please check that you copied the whole link.',false)}
  document.open();
  document.write(new TextDecoder().decode(html));
  document.close();
 }
-openLetter().catch(()=>document.querySelector('p').textContent='Please open the complete link from your message, including everything after the #.');
+openLetter().catch(()=>problem('Your letter couldn’t load. Check your connection and try again.',true));
 </script>
 </body></html>
